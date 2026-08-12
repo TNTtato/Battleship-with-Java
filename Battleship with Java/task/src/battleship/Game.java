@@ -1,0 +1,67 @@
+package battleship;
+
+import java.util.Scanner;
+
+import static battleship.Util.*;
+
+public class Game {
+
+    private Field playerField;
+    private Scanner sc = new Scanner(System.in);
+    private Ship[] ships = {
+            new AircraftCarrier(),
+            new Battleship(),
+            new Submarine(),
+            new Cruiser(),
+            new Destroyer(),
+    };
+
+    public Game() {
+        playerField = new Field();
+    }
+
+    public void start() {
+        playerField.draw();
+        enterShips();
+        sc.close();
+    }
+
+    private void enterShips() {
+        for (Ship ship : ships) {
+            System.out.println(String.format(SHIP_PLACEMENT_PROMPT, ship.getName(), ship.getSize()));
+            for(boolean inLoop = true; inLoop;) {
+                String[] vector = sc.nextLine().split(" ");
+                int[] p1 = extractPoints(vector[0]);
+                int[] p2 = extractPoints(vector[1]);
+                if (isBadPlacement(p1, p2)) {
+                    System.out.println(BAD_LOCATION_ERROR_MESSAGE);
+                } else if (calcLength(p1, p2) != ship.getSize()) {
+                    System.out.println(String.format(BAD_SHIP_SIZE_ERROR_MESSAGE, ship.getName()));
+                } else {
+                    inLoop = placedOrContinue(ship, p1, p2);
+                }
+            }
+        }
+    }
+
+    private boolean placedOrContinue(Ship ship, int[] p1, int[] p2) {
+        final boolean CONTINUE = true;
+        final boolean PLACED = !CONTINUE;
+
+        int[][] parts = getParts(p1, p2, ship.getSize());
+
+        if (playerField.isTooClose(parts)) {
+            System.out.println(PROXIMITY_ERROR_MESSAGE);
+            return CONTINUE;
+        }
+
+        try {
+            playerField.placeShip(ship, parts);
+            playerField.draw();
+            return PLACED;
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return CONTINUE;
+        }
+    }
+}
