@@ -2,18 +2,30 @@ package battleship;
 
 public class Field {
     private Cell[][] grid;
+    private int maxX;
+    private int maxY;
 
-    public Field() {
-        grid = new Cell[10][10];
-        for (int i = 0; i < 10; i++) {
-            for (int j = 0; j < 10; j++) {
+    public static Field create10by10() {
+        return new Field(10, 10);
+    }
+
+    private Field(int maxX, int maxY) {
+        this.maxX = maxX;
+        this.maxY = maxY;
+        grid = new Cell[this.maxX][this.maxY];
+        for (int i = 0; i < this.maxX; i++) {
+            for (int j = 0; j < this.maxY; j++) {
                 grid[i][j] = new Cell(i, j);
             }
         }
     }
 
     public void draw() {
-        System.out.println("  1 2 3 4 5 6 7 8 9 10");
+        System.out.print(" ");
+        for (int i = 1; i <= this.maxY; i++) {
+            System.out.print(" " + i);
+        }
+        System.out.println();
         char rowIndicator = 'A';
         for (Cell[] row : grid) {
             System.out.printf("%c", rowIndicator++);
@@ -27,9 +39,9 @@ public class Field {
     public boolean isTooClose(int[][] parts) {
         for (int[] part : parts) {
             int leftIdx = part[1] > 0  ? part[1] - 1 : 0;
-            int rightIdx = part[1] < 9 ? part[1] + 1 : 9;
+            int rightIdx = part[1] < maxY - 1 ? part[1] + 1 : maxY - 1;
             int topIdx = part[0] > 0  ? part[0] - 1 : 0;
-            int bottomIdx = part[0] < 9 ? part[0] + 1 : 9;
+            int bottomIdx = part[0] < maxX - 1 ? part[0] + 1 : maxX - 1;
 
             Cell leftCell = grid[part[0]][leftIdx];
             Cell rightCell = grid[part[0]][rightIdx];
@@ -44,6 +56,23 @@ public class Field {
             }
         }
         return false;
+    }
+
+    public boolean isBadPlacement(int[] p1, int[] p2) {
+        return p1[0] != p2[0] && p1[1] != p2[1] || !checkBoundaries(p1, p2);
+    }
+
+    private boolean checkBoundaries(int[] p1, int[] p2) {
+        int x1 = p1[0];
+        int x2 = p2[0];
+        int y1 = p1[1];
+        int y2 = p2[1];
+
+        boolean xInBoundaries = x1 >= 0 && x1 < maxX &&
+                x2 >= 0 && x2 < maxX;
+        boolean yInBoundaries = y1 >= 0 && y1 < maxY && y2 >= 0  && y2 < maxY;
+
+        return xInBoundaries && yInBoundaries;
     }
 
     public void placeShip(Ship ship, int[][] parts) {

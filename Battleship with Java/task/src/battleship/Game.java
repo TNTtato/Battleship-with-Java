@@ -17,7 +17,7 @@ public class Game {
     };
 
     public Game() {
-        playerField = new Field();
+        playerField = Field.create10by10();
     }
 
     public void start() {
@@ -33,26 +33,26 @@ public class Game {
                 String[] vector = sc.nextLine().split(" ");
                 int[] p1 = extractPoints(vector[0]);
                 int[] p2 = extractPoints(vector[1]);
-                if (isBadPlacement(p1, p2)) {
+                if (playerField.isBadPlacement(p1, p2)) {
                     System.out.println(BAD_LOCATION_ERROR_MESSAGE);
                 } else if (calcLength(p1, p2) != ship.getSize()) {
                     System.out.println(String.format(BAD_SHIP_SIZE_ERROR_MESSAGE, ship.getName()));
                 } else {
-                    inLoop = placedOrContinue(ship, p1, p2);
+                    inLoop = placedOrRetry(ship, p1, p2);
                 }
             }
         }
     }
 
-    private boolean placedOrContinue(Ship ship, int[] p1, int[] p2) {
-        final boolean CONTINUE = true;
-        final boolean PLACED = !CONTINUE;
+    private boolean placedOrRetry(Ship ship, int[] p1, int[] p2) {
+        final boolean RETRY = true;
+        final boolean PLACED = !RETRY;
 
         int[][] parts = getParts(p1, p2, ship.getSize());
 
         if (playerField.isTooClose(parts)) {
             System.out.println(PROXIMITY_ERROR_MESSAGE);
-            return CONTINUE;
+            return RETRY;
         }
 
         try {
@@ -61,7 +61,7 @@ public class Game {
             return PLACED;
         } catch (Exception e) {
             System.out.println(e.getMessage());
-            return CONTINUE;
+            return RETRY;
         }
     }
 }

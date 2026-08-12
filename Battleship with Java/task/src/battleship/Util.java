@@ -21,23 +21,6 @@ public class Util {
         return result;
     }
 
-    public static boolean isBadPlacement(int[] p1, int[] p2) {
-        return p1[0] != p2[0] && p1[1] != p2[1] || !checkBoundaries(p1, p2);
-    }
-
-    private static boolean checkBoundaries(int[] p1, int[] p2) {
-        int x1 = p1[0];
-        int x2 = p2[0];
-        int y1 = p1[1];
-        int y2 = p2[1];
-
-        boolean xInBoundaries = x1 >= 0 && x1 <= 9 &&
-                x2 >= 0 && x2 <= 9;
-        boolean yInBoundaries = y1 >= 0 && y1 <= 9 && y2 >= 0  && y2 <= 9;
-
-        return xInBoundaries && yInBoundaries;
-    }
-
     public static int calcLength(int[] p1, int[] p2) {
         int deltaX = Math.abs(p1[0] - p2[0]);
         int deltaY = Math.abs(p1[1] - p2[1]);
