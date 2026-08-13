@@ -9,8 +9,10 @@ public class Util {
     public static String START_GAME_MESSAGE = "The game starts!";
     public static String SHOOT_PROMPT = "Take a shot!";
     public static String BAD_SHOT_COORDINATES_ERROR_MESSAGE = "Error! You entered the wrong coordinates! Try again:";
-    public static String SHOOTER_HIT_MESSAGE = "You hit a ship!";
-    public static String SHOOTER_MISSED_MESSAGE = "You missed!";
+    public static String SHOOTER_HIT_MESSAGE = "You hit a ship! Try again:";
+    public static String SHOOTER_MISSED_MESSAGE = "You missed. Try again:";
+    public static String SHIP_SUNKEN_MESSAGE = "You sank a ship! Specify a new target:";
+    public static String LAST_SHIP_SUNKEN_MESSAGE = "You sank the last ship. You won. Congratulations!";
 
 
     public static int[] extractPoints(String p) {

@@ -1,5 +1,7 @@
 package battleship;
 
+import static battleship.ShootingStatus.*;
+
 public class Field {
     private Cell[][] grid;
     private int maxX;
@@ -75,15 +77,14 @@ public class Field {
         return !checkBoundaries(shot, new int[]{0, 0});
     }
 
-    public boolean hitOrMiss(int[] shot) {
-        final boolean HIT = true;
-        final boolean MISS = !HIT;
+    public ShootingStatus placeShot(int[] shot) {
         Cell cell = grid[shot[0]][shot[1]];
         cell.setHasShot();
         Ship ship = cell.getShip();
         if (ship != null) {
+            if (ship.isSunken()) return HIT;
             ship.takeDamage(1);
-            return HIT;
+            return ship.isSunken() ? SUNK : HIT;
         }
         return MISS;
     }

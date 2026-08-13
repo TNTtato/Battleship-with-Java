@@ -7,6 +7,7 @@ import static battleship.Util.*;
 public class Game {
 
     private Field playerField;
+    private int remainingShips;
     private Scanner sc = new Scanner(System.in);
     private Ship[] ships = {
             new AircraftCarrier(),
@@ -18,6 +19,7 @@ public class Game {
 
     public Game() {
         playerField = Field.create10by10();
+        remainingShips = ships.length;
     }
 
     public void start() {
@@ -28,25 +30,43 @@ public class Game {
     }
 
     private void startShooting() {
+        System.out.println();
         System.out.println(START_GAME_MESSAGE);
+        System.out.println();
         playerField.drawWithFog();
+        System.out.println();
         System.out.println(SHOOT_PROMPT);
-        int[] shot = extractPoints(sc.nextLine());
-        while (playerField.isBadShot(shot)) {
-            System.out.println(BAD_SHOT_COORDINATES_ERROR_MESSAGE);
-            shot = extractPoints(sc.nextLine());
+        System.out.println();
+        while (remainingShips > 0) {
+            int[] shot = extractPoints(sc.nextLine());
+            System.out.println();
+            while (playerField.isBadShot(shot)) {
+                System.out.println(BAD_SHOT_COORDINATES_ERROR_MESSAGE);
+                System.out.println();
+                shot = extractPoints(sc.nextLine());
+            }
+
+            ShootingStatus hit = playerField.placeShot(shot);
+            playerField.drawWithFog();
+            System.out.println();
+            processShootingResult(hit);
+            System.out.println();
         }
+    }
 
-        boolean hit = playerField.hitOrMiss(shot);
-        playerField.drawWithFog();
-
-        if (hit) {
-            System.out.println(SHOOTER_HIT_MESSAGE);
-        } else  {
-            System.out.println(SHOOTER_MISSED_MESSAGE);
+    private void processShootingResult(ShootingStatus status) {
+        switch (status) {
+            case HIT:
+                System.out.println(SHOOTER_HIT_MESSAGE);
+                break;
+            case MISS:
+                System.out.println(SHOOTER_MISSED_MESSAGE);
+                break;
+            case SUNK:
+                remainingShips--;
+                System.out.println(remainingShips > 0 ? SHIP_SUNKEN_MESSAGE : LAST_SHIP_SUNKEN_MESSAGE);
+                break;
         }
-
-        playerField.draw();
     }
 
     private void enterShips() {
