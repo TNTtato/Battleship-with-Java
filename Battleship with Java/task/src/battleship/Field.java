@@ -21,6 +21,14 @@ public class Field {
     }
 
     public void draw() {
+        draw(false);
+    }
+
+    public void drawWithFog() {
+        draw(true);
+    }
+
+    private void draw(boolean isFogActive) {
         System.out.print(" ");
         for (int i = 1; i <= this.maxY; i++) {
             System.out.print(" " + i);
@@ -30,7 +38,8 @@ public class Field {
         for (Cell[] row : grid) {
             System.out.printf("%c", rowIndicator++);
             for (Cell cell : row) {
-                System.out.print(" " + cell);
+                String cellRepresentation = cell.getRepresentation(isFogActive);
+                System.out.print(" " + cellRepresentation);
             }
             System.out.println();
         }

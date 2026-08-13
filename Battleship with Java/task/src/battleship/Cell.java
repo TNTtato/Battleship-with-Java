@@ -1,6 +1,12 @@
 package battleship;
 
 public class Cell {
+
+    private static final String HIT_SYMBOL = "X";
+    private static final String MISS_SYMBOL = "M";
+    private static final String SHIP_SYMBOL = "O";
+    private static final String WATER_SYMBOL = "~";
+
     private int x;
     private int y;
     private Ship ship;
@@ -32,11 +38,20 @@ public class Cell {
         this.ship = ship;
     }
 
+    public String getRepresentation(boolean isFogActive) {
+        String current = toString();
+        if (isFogActive && SHIP_SYMBOL.equals(current)) {
+            return WATER_SYMBOL;
+        }
+
+        return current;
+    }
+
     @Override
     public String toString() {
         if (hasShot)
-            return ship != null ? "X" : "M";
+            return ship != null ? HIT_SYMBOL : MISS_SYMBOL;
 
-        return ship != null ? "O" : "~";
+        return ship != null ? SHIP_SYMBOL : WATER_SYMBOL;
     }
 }
