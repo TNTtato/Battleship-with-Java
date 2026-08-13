@@ -6,6 +6,11 @@ public class Util {
     public static String PROXIMITY_ERROR_MESSAGE = "Error! You placed it too close to another one. Try again:";
     public static String BAD_LOCATION_ERROR_MESSAGE = "Error! Wrong ship location! Try again:";
     public static String BAD_SHIP_SIZE_ERROR_MESSAGE = "Error! Wrong length of the %s! Try again:";
+    public static String START_GAME_MESSAGE = "The game starts!";
+    public static String SHOOT_PROMPT = "Take a shot!";
+    public static String BAD_SHOT_COORDINATES_ERROR_MESSAGE = "Error! You entered the wrong coordinates! Try again:";
+    public static String SHOOTER_HIT_MESSAGE = "You hit a ship!";
+    public static String SHOOTER_MISSED_MESSAGE = "You missed!";
 
 
     public static int[] extractPoints(String p) {

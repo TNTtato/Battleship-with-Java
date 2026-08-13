@@ -23,7 +23,26 @@ public class Game {
     public void start() {
         playerField.draw();
         enterShips();
+        startShooting();
         sc.close();
+    }
+
+    private void startShooting() {
+        System.out.println(START_GAME_MESSAGE);
+        playerField.draw();
+        System.out.println(SHOOT_PROMPT);
+        int[] shot = extractPoints(sc.nextLine());
+        while (playerField.isBadShot(shot)) {
+            System.out.println(BAD_SHOT_COORDINATES_ERROR_MESSAGE);
+            shot = extractPoints(sc.nextLine());
+        }
+        if (playerField.hitOrMiss(shot)) {
+            System.out.println(SHOOTER_HIT_MESSAGE);
+        } else  {
+            System.out.println(SHOOTER_MISSED_MESSAGE);
+        }
+
+        playerField.draw();
     }
 
     private void enterShips() {

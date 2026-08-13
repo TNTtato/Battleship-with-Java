@@ -62,6 +62,23 @@ public class Field {
         return p1[0] != p2[0] && p1[1] != p2[1] || !checkBoundaries(p1, p2);
     }
 
+    public boolean isBadShot(int[] shot) {
+        return !checkBoundaries(shot, new int[]{0, 0});
+    }
+
+    public boolean hitOrMiss(int[] shot) {
+        final boolean HIT = true;
+        final boolean MISS = !HIT;
+        Cell cell = grid[shot[0]][shot[1]];
+        cell.setHasShot();
+        Ship ship = cell.getShip();
+        if (ship != null) {
+            ship.takeDamage(1);
+            return HIT;
+        }
+        return MISS;
+    }
+
     private boolean checkBoundaries(int[] p1, int[] p2) {
         int x1 = p1[0];
         int x2 = p2[0];

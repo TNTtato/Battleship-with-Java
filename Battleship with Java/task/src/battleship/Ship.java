@@ -21,6 +21,9 @@ public class Ship {
     public int getHealth() {
         return health;
     }
+    public boolean isDebunked() {
+        return debunked;
+    }
 
     public void takeDamage(int damage) {
         health -= damage;
