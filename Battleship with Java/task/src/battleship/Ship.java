@@ -4,7 +4,7 @@ public class Ship {
     private String name;
     private int size;
     private int health;
-    private boolean debunked = false;
+    private boolean sunken = false;
 
     public Ship(String name, int size) {
         this.name = name;
@@ -21,15 +21,15 @@ public class Ship {
     public int getHealth() {
         return health;
     }
-    public boolean isDebunked() {
-        return debunked;
+    public boolean isSunken() {
+        return sunken;
     }
 
     public void takeDamage(int damage) {
         health -= damage;
         if (health <= 0) {
             health = 0;
-            debunked = true;
+            sunken = true;
         }
     }
 }
