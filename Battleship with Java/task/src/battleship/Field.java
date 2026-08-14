@@ -110,4 +110,11 @@ public class Field {
             cell.setShip(ship);
         }
     }
+
+    public void drawDivisoryLine() {
+        for (int i = 0; i <= maxX * 2; i++) {
+            System.out.print("-");
+        }
+        System.out.println();
+    }
 }

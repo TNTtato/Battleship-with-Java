@@ -6,77 +6,115 @@ import static battleship.Util.*;
 
 public class Game {
 
-    private Field playerField;
-    private int remainingShips;
+    private static final String PLAYER_1 = "Player 1";
+    private static final String PLAYER_2 = "Player 2";
+
+    private Player player1;
+    private Player player2;
+    private Player currentPlayer;
     private Scanner sc = new Scanner(System.in);
-    private Ship[] ships = {
-            new AircraftCarrier(),
-            new Battleship(),
-            new Submarine(),
-            new Cruiser(),
-            new Destroyer(),
-    };
+
 
     public Game() {
-        playerField = Field.create10by10();
-        remainingShips = ships.length;
+        player1 = new Player(PLAYER_1, Field.create10by10(), ShipKind.values().length);
+        player2 = new Player(PLAYER_2, Field.create10by10(), ShipKind.values().length);
+
+        player1.setTargetField(player2.getOwnField());
+        player2.setTargetField(player1.getOwnField());
+        currentPlayer = player1;
     }
 
     public void start() {
-        playerField.draw();
-        enterShips();
+        currentPlayerShipEntry();
+        currentPlayerShipEntry();
         startShooting();
         sc.close();
     }
 
+
+
+    private void currentPlayerShipEntry() {
+        System.out.println(String.format(PLACE_SHIPS_INSTRUCTION, currentPlayer.getName()));
+        currentPlayer.getOwnField().draw();
+        enterShips();
+        enterPassTurn();
+        switchPlayer();
+    }
+
+    private void displayPassTurn() {
+        System.out.print(PASS_TURN_PROMPT);
+    }
+
+    private void switchPlayer() {
+        currentPlayer = currentPlayer == player1 ? player2 : player1;
+    }
+
     private void startShooting() {
         System.out.println();
-        System.out.println(START_GAME_MESSAGE);
-        System.out.println();
-        playerField.drawWithFog();
-        System.out.println();
-        System.out.println(SHOOT_PROMPT);
-        System.out.println();
-        while (remainingShips > 0) {
+        while (currentPlayer.getRemainingShips() > 0) {
+            drawBattlefield();
+            Field enemyField = currentPlayer.getTargetField();
+            System.out.println(String.format(TURN_MESSAGE_PROMPT, currentPlayer.getName()));
             int[] shot = extractPoints(sc.nextLine());
             System.out.println();
-            while (playerField.isBadShot(shot)) {
+            while (enemyField.isBadShot(shot)) {
                 System.out.println(BAD_SHOT_COORDINATES_ERROR_MESSAGE);
                 System.out.println();
                 shot = extractPoints(sc.nextLine());
             }
 
-            ShootingStatus hit = playerField.placeShot(shot);
-            playerField.drawWithFog();
+            ShootingStatus hit = enemyField.placeShot(shot);
+            switchPlayer();
             System.out.println();
             processShootingResult(hit);
             System.out.println();
         }
     }
 
+    public void drawBattlefield() {
+        currentPlayer.getTargetField().drawWithFog();
+        currentPlayer.getTargetField().drawDivisoryLine();
+        currentPlayer.getOwnField().draw();
+        System.out.println();
+    }
+
+    private void enterPassTurn() {
+        displayPassTurn();
+        sc.nextLine();
+        System.out.println("...");
+    }
+
     private void processShootingResult(ShootingStatus status) {
         switch (status) {
             case HIT:
                 System.out.println(SHOOTER_HIT_MESSAGE);
+                enterPassTurn();
                 break;
             case MISS:
                 System.out.println(SHOOTER_MISSED_MESSAGE);
+                enterPassTurn();
                 break;
             case SUNK:
-                remainingShips--;
-                System.out.println(remainingShips > 0 ? SHIP_SUNKEN_MESSAGE : LAST_SHIP_SUNKEN_MESSAGE);
+                currentPlayer.decShips();
+                if (currentPlayer.getRemainingShips() > 0) {
+                    System.out.println(SHIP_SUNKEN_MESSAGE);
+                    enterPassTurn();
+                }  else {
+                    System.out.println(LAST_SHIP_SUNKEN_MESSAGE);
+                }
                 break;
         }
     }
 
     private void enterShips() {
-        for (Ship ship : ships) {
+        for (ShipKind kind : ShipKind.values()) {
+            Ship ship = ShipKind.getShip(kind);
             System.out.println(String.format(SHIP_PLACEMENT_PROMPT, ship.getName(), ship.getSize()));
             for(boolean inLoop = true; inLoop;) {
                 String[] vector = sc.nextLine().split(" ");
                 int[] p1 = extractPoints(vector[0]);
                 int[] p2 = extractPoints(vector[1]);
-                if (playerField.isBadPlacement(p1, p2)) {
+                if (currentPlayer.getOwnField().isBadPlacement(p1, p2)) {
                     System.out.println(BAD_LOCATION_ERROR_MESSAGE);
                 } else if (calcLength(p1, p2) != ship.getSize()) {
                     System.out.println(String.format(BAD_SHIP_SIZE_ERROR_MESSAGE, ship.getName()));
@@ -90,6 +128,7 @@ public class Game {
     private boolean placedOrRetry(Ship ship, int[] p1, int[] p2) {
         final boolean RETRY = true;
         final boolean PLACED = !RETRY;
+        Field playerField = currentPlayer.getOwnField();
 
         int[][] parts = getParts(p1, p2, ship.getSize());
 
@@ -106,5 +145,20 @@ public class Game {
             System.out.println(e.getMessage());
             return RETRY;
         }
+    }
+}
+
+enum ShipKind {
+
+    AIRCRAFT, BATTLESHIP, SUBMARINE, CRUISER, DESTROYER;
+
+    public static Ship getShip(ShipKind kind) {
+        return switch (kind) {
+            case AIRCRAFT -> new AircraftCarrier();
+            case BATTLESHIP -> new Battleship();
+            case SUBMARINE -> new Submarine();
+            case CRUISER -> new Cruiser();
+            case DESTROYER -> new Destroyer();
+        };
     }
 }
