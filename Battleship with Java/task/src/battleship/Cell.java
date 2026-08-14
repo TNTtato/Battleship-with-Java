@@ -38,6 +38,10 @@ public class Cell {
         this.ship = ship;
     }
 
+    public boolean hasShot() {
+        return hasShot;
+    }
+
     public String getRepresentation(boolean isFogActive) {
         String current = toString();
         if (isFogActive && SHIP_SYMBOL.equals(current)) {

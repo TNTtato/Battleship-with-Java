@@ -79,10 +79,12 @@ public class Field {
 
     public ShootingStatus placeShot(int[] shot) {
         Cell cell = grid[shot[0]][shot[1]];
+        if (cell.hasShot()) {
+            return cell.getShip() != null ? HIT : MISS;
+        }
         cell.setHasShot();
         Ship ship = cell.getShip();
         if (ship != null) {
-            if (ship.isSunken()) return HIT;
             ship.takeDamage(1);
             return ship.isSunken() ? SUNK : HIT;
         }
